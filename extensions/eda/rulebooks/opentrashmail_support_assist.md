@@ -1,5 +1,7 @@
 # OpenTrashmail → EDA → Support Assist
 
+> Part of the [EDA Playground](../../../README.md). Rulebook activation vars: [`vars/opentrashmail_support_assist.example.yml`](vars/opentrashmail_support_assist.example.yml).
+
 Customer-facing demo: an email hits [OpenTrashmail](https://github.com/HaschekSolutions/opentrashmail), which POSTs a JSON webhook to Event-Driven Ansible; rules launch existing **ansible-playground** Support Assist job templates.
 
 | Demo | Trigger | Job template |
