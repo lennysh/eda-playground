@@ -13,9 +13,12 @@ webhook_port: 5001
 # keys in the rulebook source when enabling)
 # webhook_hmac_secret: "change-me"
 
-# AAP organization / inventory that own the Support Assist demo job templates
+# AAP organization name (string) and inventory **numeric ID** (integer pk).
+# Controller launch API rejects inventory names: Expected pk value, received str.
+# Find ID: Controller → Inventories → open inventory → URL …/inventories/<ID>/
+# or: GET /api/controller/v2/inventories/?search=Playground
 aap_organization: "Lenny's Ansible Playground"
-aap_inventory: "Playground localhost Inventory"
+aap_inventory: 1
 
 # Mailbox matchers (substring of the To: address)
 support_mailbox: "support@"

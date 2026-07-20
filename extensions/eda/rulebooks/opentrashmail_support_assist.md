@@ -51,7 +51,7 @@ Optional HMAC: set `secret_key` on the OpenTrashmail webhook, uncomment `hmac_*`
 
 ## Activate the rulebook
 
-**AAP EDA:** create a rulebook activation for this rulebook, pass extra vars from the example file (`aap_organization`, `aap_inventory`, mailboxes, `webhook_port`, case defaults). Ensure the activation’s decision environment can reach Controller for `run_job_template`.
+**AAP EDA:** create a rulebook activation for this rulebook, pass extra vars from the example file. Set `aap_inventory` to the inventory’s **numeric ID** (not the name) — Controller’s launch API expects a pk. Ensure the activation’s AAP credential Host is `https://<gateway>/api/controller`.
 
 **CLI (lab):**
 

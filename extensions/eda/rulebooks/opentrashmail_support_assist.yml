@@ -37,13 +37,16 @@
           name: "Demo | Support Assist | RH Case | Update"
           organization: "{{ aap_organization }}"
           job_args:
-            inventory: "{{ aap_inventory }}"
+            inventory: "{{ aap_inventory }}"  # integer inventory pk, not name
             extra_vars:
               # ansible-rulebook action Jinja has no Ansible regex_search —
               # use last subject token (e.g. "UPDATE 04497871" → 04497871)
               # or set payload.case_id explicitly from OpenTrashmail/curl.
               case_id: "{{ (event.payload.case_id | default(event.payload.subject.split() | last, true)) | replace('#', '') | replace(':', '') | trim }}"
-              case_comment: "{{ event.payload.body | default('Update received via OpenTrashmail → EDA (no body provided).') }}"
+              case_comment: |
+                {{ event.payload.body | default('Update received via OpenTrashmail → EDA (no body provided).') }}
+                ---
+                *Message sent via OpenTrashmail → EDA (from {{ event.payload.from | default('unknown') }})*
               case_comment_type: markdown
 
     # ------------------------------------------------------------------
@@ -58,7 +61,7 @@
           name: "Demo | Support Assist | AAP API Gather | Create Case"
           organization: "{{ aap_organization }}"
           job_args:
-            inventory: "{{ aap_inventory }}"
+            inventory: "{{ aap_inventory }}"  # integer inventory pk, not name
             extra_vars:
               case_product: "{{ case_product }}"
               case_product_version: "{{ case_product_version }}"
@@ -89,7 +92,7 @@
           name: "Demo | Support Assist | RH Case | Create"
           organization: "{{ aap_organization }}"
           job_args:
-            inventory: "{{ aap_inventory }}"
+            inventory: "{{ aap_inventory }}"  # integer inventory pk, not name
             extra_vars:
               case_product: "{{ case_product }}"
               case_product_version: "{{ case_product_version }}"
