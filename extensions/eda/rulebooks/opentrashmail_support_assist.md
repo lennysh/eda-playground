@@ -16,12 +16,12 @@ Playbooks/JTs: [ansible-playground `demo-support-assist`](https://github.com/len
 
 ## Flow
 
-```text
-Email → OpenTrashmail → POST /endpoint → ansible.eda.webhook
-                                              ↓
-                                    match to / subject
-                                              ↓
-                         run_job_template (Support Assist demos)
+```mermaid
+flowchart LR
+  Email --> OpenTrashmail
+  OpenTrashmail -->|"POST /endpoint"| Webhook["ansible.eda.webhook"]
+  Webhook --> Match["match to / subject"]
+  Match --> JT["run_job_template<br/>Support Assist demos"]
 ```
 
 ## Prerequisites
