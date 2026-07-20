@@ -114,6 +114,6 @@ curl -sS -X POST "http://127.0.0.1:5001/endpoint" \
 ## Notes
 
 - Rule order: update and AAP gather are evaluated before generic `support@` / `CASE:` create.
-- Demo 3 extracts the first 8-digit sequence from `subject` as `case_id`; body becomes `case_comment`.
+- Demo 3 takes `case_id` from `payload.case_id` if set, otherwise the **last token** of `subject` (e.g. `UPDATE 04497871` → `04497871`). ansible-rulebook actions do not support Ansible’s `regex_search` filter.
 - Demo 2 needs the AAP API credential on the gather JT and a reachable AAP API.
 - For dry runs, set the debug rule `enabled: true` and temporarily disable the `run_job_template` rules, or point org/JT names at a no-op template.

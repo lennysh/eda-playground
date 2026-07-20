@@ -39,7 +39,10 @@
           job_args:
             inventory: "{{ aap_inventory }}"
             extra_vars:
-              case_id: "{{ event.payload.subject | regex_search('[0-9]{8}') }}"
+              # ansible-rulebook action Jinja has no Ansible regex_search —
+              # use last subject token (e.g. "UPDATE 04497871" → 04497871)
+              # or set payload.case_id explicitly from OpenTrashmail/curl.
+              case_id: "{{ (event.payload.case_id | default(event.payload.subject.split() | last, true)) | replace('#', '') | replace(':', '') | trim }}"
               case_comment: "{{ event.payload.body | default('Update received via OpenTrashmail → EDA (no body provided).') }}"
               case_comment_type: markdown
 
