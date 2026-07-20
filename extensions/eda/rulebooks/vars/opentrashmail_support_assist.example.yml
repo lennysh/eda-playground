@@ -1,0 +1,31 @@
+---
+# Copy to opentrashmail_support_assist.yml (or pass via EDA activation extra vars /
+# ansible-rulebook --vars) and edit for your lab.
+#
+# Mailbox local-parts are matched with "search" against event.payload.to, so
+# support@demo.example matches support_mailbox: "support@".
+
+# ansible.eda.webhook listen port (must be reachable from OpenTrashmail — not
+# localhost/private if OpenTrashmail SSRF protection is enabled)
+webhook_port: 5001
+
+# Optional HMAC shared with OpenTrashmail webhook secret_key (uncomment matching
+# keys in the rulebook source when enabling)
+# webhook_hmac_secret: "change-me"
+
+# AAP organization / inventory that own the Support Assist demo job templates
+aap_organization: "Lenny's Ansible Playground"
+aap_inventory: "Playground localhost Inventory"
+
+# Mailbox matchers (substring of the To: address)
+support_mailbox: "support@"
+aap_diag_mailbox: "aap-diag@"
+case_update_mailbox: "case-update@"
+
+# Defaults passed into Create Case / AAP API Gather job templates
+case_product: Red Hat Ansible Automation Platform
+case_product_version: "2.5"
+case_type: Configuration Issue
+case_severity: "4 (Low)"
+aap_api_gather_components:
+  - controller

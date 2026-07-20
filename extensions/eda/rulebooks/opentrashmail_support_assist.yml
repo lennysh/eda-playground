@@ -1,0 +1,114 @@
+---
+# OpenTrashmail → EDA → Support Assist (ansible-playground demos)
+#
+# Receives email webhooks from OpenTrashmail and launches existing AAP job
+# templates from demo-support-assist:
+#   1. RH Case | Create          (support@… or subject CASE:)
+#   2. AAP API Gather | Create   (aap-diag@… or subject COLLECT AAP / AAP DIAG)
+#   3. RH Case | Update          (case-update@… or subject UPDATE <8-digit id>)
+#
+# Activation / --vars: see vars/opentrashmail_support_assist.example.yml
+# Demo guide: opentrashmail_support_assist.md
+- name: OpenTrashmail Support Assist
+  hosts: all
+  sources:
+    - name: opentrashmail_webhook
+      ansible.eda.webhook:
+        host: 0.0.0.0
+        port: "{{ webhook_port }}"
+        # Optional: match OpenTrashmail HMAC (header X-Webhook-Signature, hex sha256)
+        # hmac_secret: "{{ webhook_hmac_secret }}"
+        # hmac_header: X-Webhook-Signature
+        # hmac_algo: sha256
+        # hmac_format: hex
+
+  rules:
+    # ------------------------------------------------------------------
+    # Demo 3 — reply / update an existing Red Hat case
+    # Subject examples: "UPDATE 01234567" or include an 8-digit case id
+    # Body: comment posted to the case
+    # ------------------------------------------------------------------
+    - name: Email → RH Case Update
+      condition: >
+        event.payload.to is search("{{ case_update_mailbox }}", ignorecase=true) or
+        event.payload.subject is match("(?i)\\s*UPDATE\\s*[:#]?\\s*\\d{8}")
+      action:
+        run_job_template:
+          name: "Demo | Support Assist | RH Case | Update"
+          organization: "{{ aap_organization }}"
+          job_args:
+            inventory: "{{ aap_inventory }}"
+            extra_vars:
+              case_id: "{{ event.payload.subject | regex_search('[0-9]{8}') }}"
+              case_comment: "{{ event.payload.body | default('Update received via OpenTrashmail → EDA (no body provided).') }}"
+              case_comment_type: markdown
+
+    # ------------------------------------------------------------------
+    # Demo 2 — gather AAP API diagnostics and create a case
+    # ------------------------------------------------------------------
+    - name: Email → AAP API Gather Create Case
+      condition: >
+        event.payload.to is search("{{ aap_diag_mailbox }}", ignorecase=true) or
+        event.payload.subject is match("(?i)\\s*(COLLECT\\s+AAP|AAP\\s*DIAG)\\b")
+      action:
+        run_job_template:
+          name: "Demo | Support Assist | AAP API Gather | Create Case"
+          organization: "{{ aap_organization }}"
+          job_args:
+            inventory: "{{ aap_inventory }}"
+            extra_vars:
+              case_product: "{{ case_product }}"
+              case_product_version: "{{ case_product_version }}"
+              case_summary: "{{ event.payload.subject | default('AAP diagnostics requested via email') }}"
+              case_description: |
+                Automated AAP API gather + case create triggered by email.
+
+                From: {{ event.payload.from | default('unknown') }}
+                To: {{ event.payload.to | default('unknown') }}
+                Subject: {{ event.payload.subject | default('') }}
+
+                ---
+                {{ event.payload.body | default('(no body)') }}
+              case_type: "{{ case_type }}"
+              case_severity: "{{ case_severity }}"
+              aap_api_gather_components: "{{ aap_api_gather_components }}"
+              upload: true
+
+    # ------------------------------------------------------------------
+    # Demo 1 — open a Red Hat support case (API only, no gather)
+    # ------------------------------------------------------------------
+    - name: Email → RH Case Create
+      condition: >
+        event.payload.to is search("{{ support_mailbox }}", ignorecase=true) or
+        event.payload.subject is match("(?i)\\s*CASE\\s*:")
+      action:
+        run_job_template:
+          name: "Demo | Support Assist | RH Case | Create"
+          organization: "{{ aap_organization }}"
+          job_args:
+            inventory: "{{ aap_inventory }}"
+            extra_vars:
+              case_product: "{{ case_product }}"
+              case_product_version: "{{ case_product_version }}"
+              case_summary: "{{ event.payload.subject | default('Support case requested via email') }}"
+              case_description: |
+                Automated case create triggered by email (OpenTrashmail → EDA).
+
+                From: {{ event.payload.from | default('unknown') }}
+                To: {{ event.payload.to | default('unknown') }}
+                Subject: {{ event.payload.subject | default('') }}
+
+                ---
+                {{ event.payload.body | default('(no body)') }}
+              case_type: "{{ case_type }}"
+              case_severity: "{{ case_severity }}"
+
+    # Optional troubleshooting — enable when validating webhook payloads
+    - name: Debug unmatched OpenTrashmail event
+      enabled: false
+      condition: event.payload is defined
+      action:
+        debug:
+          msg:
+            - "Unmatched OpenTrashmail payload (enable only while debugging)"
+            - "{{ event.payload }}"
