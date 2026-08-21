@@ -64,5 +64,7 @@ Custom sources under `extensions/eda/plugins/event_source/` must be on `ANSIBLE_
 
 ## Related repos
 
+- [cheat-sheets](https://github.com/lennysh/cheat-sheets) — copy-paste notes (AAP, Automation Orchestrator, OpenShift, …)
 - [ansible-playground](https://github.com/lennysh/ansible-playground) — playbooks and AAP Config-as-Code (including Support Assist JTs)
 - [OpenTrashmail](https://github.com/HaschekSolutions/opentrashmail) — trashmail + per-address webhooks used by the email demo
+
