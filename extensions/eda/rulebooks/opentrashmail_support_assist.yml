@@ -107,7 +107,7 @@
                 ---
                 {{ event.payload.body | default('(no body)') }}
               case_type: "{{ case_type }}"
-              case_severity: "{{ case_severity }}"
+              case_severity: "{{ case_severity | default('4 (Low)') }}"
 
     # Optional troubleshooting — enable when validating webhook payloads
     - name: Debug unmatched OpenTrashmail event
